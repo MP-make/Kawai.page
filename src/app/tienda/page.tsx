@@ -30,17 +30,44 @@ export default function Tienda() {
   // Cargar todos los productos al inicio
   useEffect(() => {
     const fetchAllProducts = async () => {
-      const q = collection(db, "products");
-      const querySnapshot = await getDocs(q);
-      const productosData: Product[] = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as Product[];
-      setAllProductos(productosData);
-      setLoading(false);
+      console.log("--- DEBUG: 1. fetchProducts INICIADO ---");
+      setLoading(true);
+
+      try {
+        // Checkpoint 2: ¿Está 'db' (la config) viva?
+        console.log("--- DEBUG: 2. Config 'db' de Firebase:", db); 
+        
+        // Usamos "products", la colección correcta.
+        let q = collection(db, "products"); 
+        console.log("--- DEBUG: 3. Consulta creada. Intentando 'getDocs'...");
+
+        // Checkpoint 3: ¿La consulta se ejecuta?
+        const querySnapshot = await getDocs(q);
+        
+        // SI NO VES EL LOG #4, EL CÓDIGO SE COLGÓ EN 'getDocs'
+        console.log("--- DEBUG: 4. ¡Consulta COMPLETADA!", querySnapshot.size, "documentos encontrados.");
+
+        const productosFiltrados = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        })) as Product[];
+        
+        console.log("--- DEBUG: 5. Productos mapeados:", productosFiltrados);
+        setAllProductos(productosFiltrados);
+
+      } catch (error) {
+        // Checkpoint 4: ¿Hubo un error que no vimos?
+        console.error("--- DEBUG: ¡ERROR ATRAPADO EN CATCH! ---", error); 
+      
+      } finally {
+        // Checkpoint 5: ¿Llegamos al final?
+        console.log("--- DEBUG: 6. Finalizando, setLoading(false) ---");
+        setLoading(false);
+      }
     };
 
     fetchAllProducts();
+
   }, []);
 
   // Filtrar productos basado en los filtros seleccionados
