@@ -1,41 +1,88 @@
-import ProductCard from '../../components/products/ProductCard';
+"use client";
+
+import { useState, useEffect } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import ProductCard from "../../components/products/ProductCard";
+
+interface Product {
+  id: string;
+  title: string;
+  price: number;
+  imageUrl: string;
+  oldPrice?: number;
+  ocasion?: string;
+  contenido?: string;
+  envio?: string;
+}
 
 export default function Tienda() {
-  // Datos de ejemplo para los productos
-  const products = [
-    {
-      title: 'Ramo Astromelia - Lila',
-      price: 99,
-      imageUrl: '/placeholder.jpg',
-      oldPrice: 120,
-    },
-    {
-      title: 'Caja de Chocolates Artesanales',
-      price: 45,
-      imageUrl: '/placeholder.jpg',
-    },
-    {
-      title: 'Peluche Gigante de Unicornio',
-      price: 150,
-      imageUrl: '/placeholder.jpg',
-    },
-    {
-      title: 'Decoración para Baby Shower',
-      price: 200,
-      imageUrl: '/placeholder.jpg',
-      oldPrice: 250,
-    },
-    {
-      title: 'Ramo de Rosas Rojas',
-      price: 80,
-      imageUrl: '/placeholder.jpg',
-    },
-    {
-      title: 'Cesta de Frutas con Flores',
-      price: 65,
-      imageUrl: '/placeholder.jpg',
-    },
-  ];
+  const [productos, setProductos] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [allProductos, setAllProductos] = useState<Product[]>([]);
+
+  // Estados para los filtros
+  const [ocasion, setOcasion] = useState("");
+  const [precio, setPrecio] = useState<string[]>([]);
+  const [contenido, setContenido] = useState("");
+  const [envio, setEnvio] = useState("");
+
+  // Cargar todos los productos al inicio
+  useEffect(() => {
+    const fetchAllProducts = async () => {
+      const q = collection(db, "products");
+      const querySnapshot = await getDocs(q);
+      const productosData: Product[] = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as Product[];
+      setAllProductos(productosData);
+      setLoading(false);
+    };
+
+    fetchAllProducts();
+  }, []);
+
+  // Filtrar productos basado en los filtros seleccionados
+  useEffect(() => {
+    let filtered = allProductos;
+
+    if (ocasion) {
+      filtered = filtered.filter(p => p.ocasion === ocasion);
+    }
+    if (contenido) {
+      filtered = filtered.filter(p => p.contenido === contenido);
+    }
+    if (envio) {
+      filtered = filtered.filter(p => p.envio === envio);
+    }
+    if (precio.length > 0) {
+      filtered = filtered.filter(p => {
+        return precio.some(range => {
+          const [min, max] = range.split("-").map(Number);
+          if (max) {
+            return p.price >= min && p.price <= max;
+          } else {
+            return p.price >= min;
+          }
+        });
+      });
+    }
+
+    setProductos(filtered);
+  }, [ocasion, precio, contenido, envio, allProductos]);
+
+  const handlePrecioChange = (range: string, checked: boolean) => {
+    if (checked) {
+      setPrecio([...precio, range]);
+    } else {
+      setPrecio(precio.filter(p => p !== range));
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Cargando...</div>;
+  }
 
   return (
     <div className="min-h-screen py-8">
@@ -48,7 +95,11 @@ export default function Tienda() {
             {/* Filtro 1: Ocasión */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">Ocasión</label>
-              <select className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300">
+              <select
+                value={ocasion}
+                onChange={(e) => setOcasion(e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300"
+              >
                 <option value="">Seleccionar</option>
                 <option value="aniversario">Aniversario</option>
                 <option value="cumpleanos">Cumpleaños</option>
@@ -61,15 +112,30 @@ export default function Tienda() {
               <label className="block text-sm font-medium text-gray-700 mb-2">Rango de Precio</label>
               <div className="space-y-2">
                 <label className="flex items-center">
-                  <input type="checkbox" className="mr-2" />
+                  <input
+                    type="checkbox"
+                    checked={precio.includes("20-75")}
+                    onChange={(e) => handlePrecioChange("20-75", e.target.checked)}
+                    className="mr-2"
+                  />
                   S/ 20 - S/ 75
                 </label>
                 <label className="flex items-center">
-                  <input type="checkbox" className="mr-2" />
+                  <input
+                    type="checkbox"
+                    checked={precio.includes("75-150")}
+                    onChange={(e) => handlePrecioChange("75-150", e.target.checked)}
+                    className="mr-2"
+                  />
                   S/ 75 - S/ 150
                 </label>
                 <label className="flex items-center">
-                  <input type="checkbox" className="mr-2" />
+                  <input
+                    type="checkbox"
+                    checked={precio.includes("150-")}
+                    onChange={(e) => handlePrecioChange("150-", e.target.checked)}
+                    className="mr-2"
+                  />
                   Más de S/ 150
                 </label>
               </div>
@@ -78,7 +144,11 @@ export default function Tienda() {
             {/* Filtro 3: Contenido */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">Contenido</label>
-              <select className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300">
+              <select
+                value={contenido}
+                onChange={(e) => setContenido(e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300"
+              >
                 <option value="">Seleccionar</option>
                 <option value="snacks">Con Snacks</option>
                 <option value="peluche">Con Peluche</option>
@@ -91,11 +161,25 @@ export default function Tienda() {
               <label className="block text-sm font-medium text-gray-700 mb-2">Dirección de Envío</label>
               <div className="space-y-2">
                 <label className="flex items-center">
-                  <input type="radio" name="envio" value="pisco" className="mr-2" />
+                  <input
+                    type="radio"
+                    name="envio"
+                    value="pisco"
+                    checked={envio === "pisco"}
+                    onChange={(e) => setEnvio(e.target.value)}
+                    className="mr-2"
+                  />
                   Pisco
                 </label>
                 <label className="flex items-center">
-                  <input type="radio" name="envio" value="ica" className="mr-2" />
+                  <input
+                    type="radio"
+                    name="envio"
+                    value="ica"
+                    checked={envio === "ica"}
+                    onChange={(e) => setEnvio(e.target.value)}
+                    className="mr-2"
+                  />
                   Ica
                 </label>
               </div>
@@ -119,9 +203,9 @@ export default function Tienda() {
 
             {/* Cuadrícula de Productos */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              {products.map((product, index) => (
+              {productos.map((product) => (
                 <ProductCard
-                  key={index}
+                  key={product.id}
                   title={product.title}
                   price={product.price}
                   imageUrl={product.imageUrl}
