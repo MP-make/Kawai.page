@@ -19,7 +19,6 @@ interface Product {
 export default function Tienda() {
   const [productos, setProductos] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [allProductos, setAllProductos] = useState<Product[]>([]);
 
   // Estados para los filtros
   const [ocasion, setOcasion] = useState("");
@@ -27,85 +26,37 @@ export default function Tienda() {
   const [contenido, setContenido] = useState("");
   const [envio, setEnvio] = useState("");
 
-  // Cargar todos los productos al inicio
   useEffect(() => {
-    const fetchAllProducts = async () => {
-      console.log("--- DEBUG: 1. fetchProducts INICIADO ---");
+    const fetchProducts = async () => {
       setLoading(true);
+      console.log("--- Iniciando carga de 'products' ---");
 
       try {
-        // Checkpoint 2: ¿Está 'db' (la config) viva?
-        console.log("--- DEBUG: 2. Config 'db' de Firebase:", db); 
+        // FORZAMOS LA CONSULTA MÁS SIMPLE POSIBLE
+        const collectionName = "products"; // ¡En inglés!
+        const q = collection(db, collectionName);
         
-        // Usamos "products", la colección correcta.
-        let q = collection(db, "products"); 
-        console.log("--- DEBUG: 3. Consulta creada. Intentando 'getDocs'...");
-
-        // Checkpoint 3: ¿La consulta se ejecuta?
         const querySnapshot = await getDocs(q);
-        
-        // SI NO VES EL LOG #4, EL CÓDIGO SE COLGÓ EN 'getDocs'
-        console.log("--- DEBUG: 4. ¡Consulta COMPLETADA!", querySnapshot.size, "documentos encontrados.");
+
+        console.log(`--- Consulta a '${collectionName}' completada. Documentos: ${querySnapshot.size}`);
 
         const productosFiltrados = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         })) as Product[];
         
-        console.log("--- DEBUG: 5. Productos mapeados:", productosFiltrados);
-        setAllProductos(productosFiltrados);
+        setProductos(productosFiltrados);
 
       } catch (error) {
-        // Checkpoint 4: ¿Hubo un error que no vimos?
-        console.error("--- DEBUG: ¡ERROR ATRAPADO EN CATCH! ---", error); 
+        console.error("--- ¡ERROR EN LA CARGA! ---", error); 
       
       } finally {
-        // Checkpoint 5: ¿Llegamos al final?
-        console.log("--- DEBUG: 6. Finalizando, setLoading(false) ---");
         setLoading(false);
       }
     };
 
-    fetchAllProducts();
-
-  }, []);
-
-  // Filtrar productos basado en los filtros seleccionados
-  useEffect(() => {
-    let filtered = allProductos;
-
-    if (ocasion) {
-      filtered = filtered.filter(p => p.ocasion === ocasion);
-    }
-    if (contenido) {
-      filtered = filtered.filter(p => p.contenido === contenido);
-    }
-    if (envio) {
-      filtered = filtered.filter(p => p.envio === envio);
-    }
-    if (precio.length > 0) {
-      filtered = filtered.filter(p => {
-        return precio.some(range => {
-          const [min, max] = range.split("-").map(Number);
-          if (max) {
-            return p.price >= min && p.price <= max;
-          } else {
-            return p.price >= min;
-          }
-        });
-      });
-    }
-
-    setProductos(filtered);
-  }, [ocasion, precio, contenido, envio, allProductos]);
-
-  const handlePrecioChange = (range: string, checked: boolean) => {
-    if (checked) {
-      setPrecio([...precio, range]);
-    } else {
-      setPrecio(precio.filter(p => p !== range));
-    }
-  };
+    fetchProducts();
+  }, []); // Array vacío para que solo se ejecute UNA VEZ al cargar
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center">Cargando...</div>;
@@ -142,7 +93,7 @@ export default function Tienda() {
                   <input
                     type="checkbox"
                     checked={precio.includes("20-75")}
-                    onChange={(e) => handlePrecioChange("20-75", e.target.checked)}
+                    onChange={(e) => setPrecio([...precio, "20-75"])}
                     className="mr-2"
                   />
                   S/ 20 - S/ 75
@@ -151,7 +102,7 @@ export default function Tienda() {
                   <input
                     type="checkbox"
                     checked={precio.includes("75-150")}
-                    onChange={(e) => handlePrecioChange("75-150", e.target.checked)}
+                    onChange={(e) => setPrecio([...precio, "75-150"])}
                     className="mr-2"
                   />
                   S/ 75 - S/ 150
@@ -160,7 +111,7 @@ export default function Tienda() {
                   <input
                     type="checkbox"
                     checked={precio.includes("150-")}
-                    onChange={(e) => handlePrecioChange("150-", e.target.checked)}
+                    onChange={(e) => setPrecio([...precio, "150-"])}
                     className="mr-2"
                   />
                   Más de S/ 150
