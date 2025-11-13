@@ -13,7 +13,7 @@ const firebaseConfig = {
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-const db = getFirestore(app);
+const db = getFirestore(app, "southamerica-east1");
 const storage = getStorage(app);
 
 export { app, db, storage };
