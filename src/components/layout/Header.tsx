@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 const Header = () => {
   return (
@@ -13,7 +14,15 @@ const Header = () => {
         <div className="flex justify-between items-center max-w-7xl mx-auto">
           {/* Logo */}
           <div className="flex items-center">
-            <h1 className="text-2xl font-bold text-gray-800">Decoraciones Kawaii</h1>
+            <Link href="/">
+              <Image
+                src="/img/Logo-Kawaii.png"
+                alt="Decoraciones Kawaii"
+                width={150}
+                height={50}
+                className="object-contain"
+              />
+            </Link>
           </div>
 
           {/* Barra de Búsqueda */}

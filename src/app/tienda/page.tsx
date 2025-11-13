@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../../lib/firebase";
+import { supabase } from "../../lib/supabase";
 import ProductCard from "../../components/products/ProductCard";
 
 interface Product {
@@ -29,23 +28,22 @@ export default function Tienda() {
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
-      console.log("--- Iniciando carga de 'products' ---");
+      console.log("--- Iniciando carga de 'products' desde Supabase ---");
 
       try {
-        // FORZAMOS LA CONSULTA MÁS SIMPLE POSIBLE
-        const collectionName = "products"; // ¡En inglés!
-        const q = collection(db, collectionName);
-        
-        const querySnapshot = await getDocs(q);
+        const { data, error } = await supabase
+          .from('products')
+          .select('*');
 
-        console.log(`--- Consulta a '${collectionName}' completada. Documentos: ${querySnapshot.size}`);
+        if (error) {
+          console.error("--- ¡ERROR EN LA CARGA! ---", error);
+          return;
+        }
 
-        const productosFiltrados = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as Product[];
-        
-        setProductos(productosFiltrados);
+        console.log(`--- Consulta a 'products' completada. Documentos: ${data?.length || 0}`);
+        console.log("--- Productos obtenidos ---", data);
+
+        setProductos(data || []);
 
       } catch (error) {
         console.error("--- ¡ERROR EN LA CARGA! ---", error); 

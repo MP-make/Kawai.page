@@ -13,7 +13,12 @@ const firebaseConfig = {
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-const db = getFirestore(app, "southamerica-east1");
+console.log("--- Firebase App inicializado ---", app);
+console.log("--- Firebase Config usada ---", firebaseConfig);
+
+const db = getFirestore(app, { locationId: "southamerica-east1" });
+console.log("--- Firestore DB inicializado con ubicación ---", { locationId: "southamerica-east1" });
+
 const storage = getStorage(app);
 
 export { app, db, storage };
