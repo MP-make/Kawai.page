@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "../../lib/supabase";
-import ProductCard from "../../components/products/ProductCard";
+import { supabase } from "../../../lib/supabase";
+import ProductCard from "../../../components/products/ProductCard";
 
 interface Product {
   id: string;
-  title: string;
+  name: string;
   price: number;
-  imageUrl: string;
+  image_path: string;
   oldPrice?: number;
   ocasion?: string;
   contenido?: string;
@@ -57,7 +57,7 @@ export default function Tienda() {
   }, []); // Array vacío para que solo se ejecute UNA VEZ al cargar
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Cargando...</div>;
+    return <div className="min-h-screen flex items-center justify-center text-gray-900 dark:text-gray-100">Cargando...</div>;
   }
 
   return (
@@ -65,16 +65,16 @@ export default function Tienda() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Columna Izquierda: Barra Lateral de Filtros */}
-          <aside className="lg:w-1/4 bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">Encuentra el regalo perfecto</h2>
+          <aside className="lg:w-1/4 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-6">Encuentra el regalo perfecto</h2>
 
             {/* Filtro 1: Ocasión */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Ocasión</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ocasión</label>
               <select
                 value={ocasion}
                 onChange={(e) => setOcasion(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300"
+                className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
               >
                 <option value="">Seleccionar</option>
                 <option value="aniversario">Aniversario</option>
@@ -85,9 +85,9 @@ export default function Tienda() {
 
             {/* Filtro 2: Rango de Precio */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Rango de Precio</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Rango de Precio</label>
               <div className="space-y-2">
-                <label className="flex items-center">
+                <label className="flex items-center text-gray-700 dark:text-gray-300">
                   <input
                     type="checkbox"
                     checked={precio.includes("20-75")}
@@ -96,7 +96,7 @@ export default function Tienda() {
                   />
                   S/ 20 - S/ 75
                 </label>
-                <label className="flex items-center">
+                <label className="flex items-center text-gray-700 dark:text-gray-300">
                   <input
                     type="checkbox"
                     checked={precio.includes("75-150")}
@@ -105,10 +105,10 @@ export default function Tienda() {
                   />
                   S/ 75 - S/ 150
                 </label>
-                <label className="flex items-center">
+                <label className="flex items-center text-gray-700 dark:text-gray-300">
                   <input
                     type="checkbox"
-                    checked={precio.includes("150-")}
+                    checked={precio.includes("150-") || precio.includes("150+")}
                     onChange={(e) => setPrecio([...precio, "150-"])}
                     className="mr-2"
                   />
@@ -119,11 +119,11 @@ export default function Tienda() {
 
             {/* Filtro 3: Contenido */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Contenido</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contenido</label>
               <select
                 value={contenido}
                 onChange={(e) => setContenido(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300"
+                className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
               >
                 <option value="">Seleccionar</option>
                 <option value="snacks">Con Snacks</option>
@@ -134,9 +134,9 @@ export default function Tienda() {
 
             {/* Filtro 4: Dirección de Envío */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Dirección de Envío</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Dirección de Envío</label>
               <div className="space-y-2">
-                <label className="flex items-center">
+                <label className="flex items-center text-gray-700 dark:text-gray-300">
                   <input
                     type="radio"
                     name="envio"
@@ -147,7 +147,7 @@ export default function Tienda() {
                   />
                   Pisco
                 </label>
-                <label className="flex items-center">
+                <label className="flex items-center text-gray-700 dark:text-gray-300">
                   <input
                     type="radio"
                     name="envio"
@@ -166,10 +166,10 @@ export default function Tienda() {
           <main className="lg:w-3/4">
             {/* Ordenamiento */}
             <div className="mb-6 flex justify-between items-center">
-              <h1 className="text-3xl font-bold text-gray-800">Tienda</h1>
+              <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-200">Tienda</h1>
               <div>
-                <label className="text-sm font-medium text-gray-700 mr-2">Ordenar por:</label>
-                <select className="p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mr-2">Ordenar por:</label>
+                <select className="p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
                   <option value="recomendados">Recomendados</option>
                   <option value="precio-bajo">Precio: Más bajo</option>
                   <option value="precio-alto">Precio: Más alto</option>
@@ -182,9 +182,9 @@ export default function Tienda() {
               {productos.map((product) => (
                 <ProductCard
                   key={product.id}
-                  title={product.title}
+                  name={product.name}
                   price={product.price}
-                  imageUrl={product.imageUrl}
+                  imagePath={product.image_path}
                   oldPrice={product.oldPrice}
                 />
               ))}
@@ -194,7 +194,7 @@ export default function Tienda() {
             <nav className="flex justify-center">
               <ul className="flex space-x-2">
                 <li>
-                  <a href="#" className="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100">
+                  <a href="#" className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
                     Anterior
                   </a>
                 </li>
@@ -204,12 +204,12 @@ export default function Tienda() {
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100">
+                  <a href="#" className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
                     2
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100">
+                  <a href="#" className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
                     Siguiente
                   </a>
                 </li>
